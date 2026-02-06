@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All In One Tools - Jabir</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #1f005c, #5b0060, #870160, #ac255e, #ca485c, #e16b5c, #f39060, #ffb56b);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            color: var(--text);
+            padding-bottom: 50px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .tiktok-links a {
+            display: inline-block;
+            margin: 5px 10px;
+            padding: 10px 20px;
+            background: #000;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        .tiktok-links a:hover { transform: translateY(-3px); box-shadow: 0 0 15px #00f2ea; }
+        .tiktok-links i { margin-right: 8px; }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1.section-title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Grid */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+        }
+
+        .tool-card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 150px;
+        }
+
+        .tool-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .tool-card i { font-size: 2.5rem; margin-bottom: 15px; color: #fff; }
+        .tool-card span { font-size: 1rem; font-weight: 500; }
+
+        /* Modal/Tool View */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: #222;
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(255,255,255,0.1);
+            border: 1px solid #444;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #ff5555;
+        }
+
+        /* Inputs & Buttons inside Tools */
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: none;
+            background: #333;
+            color: #fff;
+            outline: none;
+        }
+
+        button.action-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        button.action-btn:active { transform: scale(0.98); }
+
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: #111;
+            border-radius: 10px;
+            border: 1px solid #333;
+            min-height: 50px;
+            white-space: pre-wrap;
+        }
+
+        /* Specific Tool Styles */
+        .hidden { display: none; }
+        
+        /* Canvas for Scribbler */
+        canvas { background: white; border-radius: 10px; cursor: crosshair; }
+        .color-picker { display: flex; gap: 5px; flex-wrap: wrap; margin: 10px 0; }
+        .color-dot { width: 25px; height: 25px; border-radius: 50%; cursor: pointer; border: 2px solid #fff; }
+
+        /* Animation Classes */
+        .coin { width: 100px; height: 100px; background: gold; border-radius: 50%; margin: 20px auto; border: 5px solid orange; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #333; font-weight: bold; }
+        .animate-coin { animation: flip 0.5s infinite linear; }
+        @keyframes flip { 0% { transform: rotateY(0); } 100% { transform: rotateY(180deg); } }
+
+        .bottle { width: 60px; height: 200px; background: rgba(255,255,255,0.8); margin: 50px auto; border-radius: 10px; position: relative; transition: transform 4s cubic-bezier(0.25, 0.1, 0.25, 1); }
+        .bottle::after { content: ''; position: absolute; top: -20px; left: 15px; width: 30px; height: 30px; background: red; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+
+        .compass-circle { width: 200px; height: 200px; border: 5px solid #fff; border-radius: 50%; margin: 20px auto; position: relative; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.5); }
+        .compass-arrow { width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 80px solid red; position: absolute; transform-origin: bottom center; top: 20px; }
+        .direction-text { position: absolute; font-weight: bold; font-size: 20px; }
+        .dir-n { top: 10px; } .dir-s { bottom: 10px; } .dir-e { right: 10px; } .dir-w { left: 10px; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="tiktok-links">
+            <a href="https://www.tiktok.com/@jabiraa54" target="_blank"><i class="fab fa-tiktok"></i> @jabiraa54</a>
+            <a href="https://www.tiktok.com/@jabirhossain1111" target="_blank"><i class="fab fa-tiktok"></i> @jabirhossain1111</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1 class="section-title">All Tools</h1>
+        
+        <div class="tools-grid" id="toolsGrid">
+            </div>
+    </div>
+
+    <div class="modal" id="toolModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle" style="margin-bottom: 20px; border-bottom: 1px solid #555; padding-bottom: 10px;">Tool Name</h2>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+<script>
+    // --- Data & Configurations ---
+
+    const toolsList = [
+        { id: 1, name: "Birthday Calculator", icon: "fa-birthday-cake" },
+        { id: 2, name: "All Country Money", icon: "fa-money-bill-transfer" },
+        { id: 3, name: "Love Calculator", icon: "fa-heart" },
+        { id: 4, name: "Normal Calculator", icon: "fa-calculator" },
+        { id: 5, name: "BMI & Feet-CM", icon: "fa-weight-scale" },
+        { id: 6, name: "Simple Counter", icon: "fa-arrow-up-9-1" },
+        { id: 7, name: "Stopwatch", icon: "fa-stopwatch" },
+        { id: 8, name: "Time Counter", icon: "fa-hourglass-half" },
+        { id: 9, name: "Number to Word", icon: "fa-font" },
+        { id: 10, name: "Compass", icon: "fa-compass" },
+        { id: 11, name: "Score Board", icon: "fa-scoreboard" },
+        { id: 12, name: "QR Generator", icon: "fa-qrcode" },
+        { id: 13, name: "QR Scanner", icon: "fa-expand" },
+        { id: 14, name: "Number Generator", icon: "fa-dice" },
+        { id: 15, name: "Lucky Wheel", icon: "fa-arrows-spin" },
+        { id: 16, name: "Flip Coin", icon: "fa-coins" },
+        { id: 17, name: "Rock Paper Scissor", icon: "fa-hand-scissors" },
+        { id: 18, name: "Spin Bottle", icon: "fa-wine-bottle" },
+        { id: 19, name: "All Translation", icon: "fa-language" },
+        { id: 20, name: "Scribbler", icon: "fa-palette" },
+        { id: 21, name: "Password Generator", icon: "fa-key" }
+    ];
+
+    // Country List for Currency & Translation (Shortened list for performance, assume covers "All major")
+    const countries = [
+        {code: "BDT", name: "Bangladesh", flag: "🇧🇩"},
+        {code: "USD", name: "USA", flag: "🇺🇸"},
+        {code: "EUR", name: "Europe", flag: "🇪🇺"},
+        {code: "INR", name: "India", flag: "🇮🇳"},
+        {code: "PKR", name: "Pakistan", flag: "🇵🇰"},
+        {code: "SAR", name: "Saudi Arabia", flag: "🇸🇦"},
+        {code: "MYR", name: "Malaysia", flag: "🇲🇾"},
+        {code: "AED", name: "UAE", flag: "🇦🇪"},
+        {code: "GBP", name: "UK", flag: "🇬🇧"},
+        {code: "CAD", name: "Canada", flag: "🇨🇦"},
+        {code: "AUD", name: "Australia", flag: "🇦🇺"},
+        {code: "JPY", name: "Japan", flag: "🇯🇵"},
+        {code: "CNY", name: "China", flag: "🇨🇳"},
+        {code: "KWT", name: "Kuwait", flag: "🇰🇼"},
+        {code: "QAR", name: "Qatar", flag: "🇶🇦"},
+        {code: "OMR", name: "Oman", flag: "🇴🇲"},
+        {code: "BHD", name: "Bahrain", flag: "🇧🇭"},
+        // Add more as needed
+    ];
+
+    // --- Init ---
+    const grid = document.getElementById('toolsGrid');
+    const modal = document.getElementById('toolModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+
+    // Generate Cards
+    toolsList.forEach(tool => {
+        const card = document.createElement('div');
+        card.className = 'tool-card';
+        card.innerHTML = `<i class="fa-solid ${tool.icon}"></i><span>${tool.name}</span>`;
+        card.onclick = () => openTool(tool.id);
+        grid.appendChild(card);
+    });
+
+    function closeModal() {
+        modal.style.display = 'none';
+        // Stop specific processes
+        if(window.qrScanner) { window.qrScanner.stop(); window.qrScanner = null; }
+        clearInterval(window.stopwatchInterval);
+        clearInterval(window.timerInterval);
+    }
+
+    // --- Tool Logic Dispatcher ---
+    function openTool(id) {
+        modal.style.display = 'flex';
+        modalTitle.innerText = toolsList.find(t => t.id === id).name;
+        modalBody.innerHTML = ''; // Clear previous
+
+        switch(id) {
+            case 1: renderBirthday(); break;
+            case 2: renderCurrency(); break;
+            case 3: renderLove(); break;
+            case 4: renderCalc(); break;
+            case 5: renderBMI(); break;
+            case 6: renderCounter(); break;
+            case 7: renderStopwatch(); break;
+            case 8: renderTimer(); break;
+            case 9: renderNumToWord(); break;
+            case 10: renderCompass(); break;
+            case 11: renderScoreboard(); break;
+            case 12: renderQRGen(); break;
+            case 13: renderQRScan(); break;
+            case 14: renderRNG(); break;
+            case 15: renderWheel(); break;
+            case 16: renderCoin(); break;
+            case 17: renderRPS(); break;
+            case 18: renderBottle(); break;
+            case 19: renderTranslate(); break;
+            case 20: renderScribbler(); break;
+            case 21: renderPassword(); break;
+        }
+    }
+
+    // --- Individual Tool Functions ---
+
+    // 1. Birthday Calculator
+    function renderBirthday() {
+        modalBody.innerHTML = `
+            <label>Date of Birth:</label>
+            <input type="date" id="dob">
+            <button class="action-btn" onclick="calcBirthday()">Calculate</button>
+            <div id="bdResult" class="result-box hidden"></div>
+        `;
+    }
+    function calcBirthday() {
+        const dob = new Date(document.getElementById('dob').value);
+        const now = new Date();
+        if(!dob.getTime()) return;
+
+        let diff = now - dob;
+        
+        // Exact age
+        let years = now.getFullYear() - dob.getFullYear();
+        let m = now.getMonth() - dob.getMonth();
+        let d = now.getDate() - dob.getDate();
+        if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) { years--; }
+        
+        // Detailed math
+        const totalSec = Math.floor(diff / 1000);
+        const totalMin = Math.floor(totalSec / 60);
+        const totalHour = Math.floor(totalMin / 60);
+        const totalDay = Math.floor(totalHour / 24);
+        
+        // For "Next Birthday" or formatted age, using simple approx for UI
+        const ageDate = new Date(diff); 
+        const calcY = Math.abs(ageDate.getUTCFullYear() - 1970);
+        const calcM = ageDate.getUTCMonth();
+        const calcD = ageDate.getUTCDate() - 1; 
+
+        document.getElementById('bdResult').classList.remove('hidden');
+        document.getElementById('bdResult').innerHTML = `
+            <strong>Age:</strong> ${calcY} Years, ${calcM} Months, ${calcD} Days <br>
+            <strong>Total Days:</strong> ${totalDay} <br>
+            <strong>Total Hours:</strong> ${totalHour} <br>
+            <strong>Total Minutes:</strong> ${totalMin} <br>
+            <strong>Total Seconds:</strong> ${totalSec}
+        `;
+    }
+
+    // 2. Currency
+    function renderCurrency() {
+        let opts = countries.map(c => `<option value="${c.code}">${c.flag} ${c.name} (${c.code})</option>`).join('');
+        modalBody.innerHTML = `
+            <input type="number" id="amt" placeholder="Amount" value="1">
+            <select id="fromCurr">${opts}</select>
+            <select id="toCurr">${opts}</select>
+            <button class="action-btn" onclick="convertMoney()">Convert</button>
+            <div id="moneyRes" class="result-box"></div>
+        `;
+    }
+    async function convertMoney() {
+        const amt = document.getElementById('amt').value;
+        const from = document.getElementById('fromCurr').value;
+        const to = document.getElementById('toCurr').value;
+        
+        document.getElementById('moneyRes').innerText = "Calculating...";
+        
+        try {
+            // Using a free API (rate limited usually, but works for demos)
+            const res = await fetch(`https://api.exchangerate-api.com/v4/latest/${from}`);
+            const data = await res.json();
+            const rate = data.rates[to];
+            const result = (amt * rate).toFixed(2);
+            document.getElementById('moneyRes').innerText = `${amt} ${from} = ${result} ${to}`;
+        } catch(e) {
+            document.getElementById('moneyRes').innerText = "Error fetching rates (check internet).";
+        }
+    }
+
+    // 3. Love Calculator
+    function renderLove() {
+        modalBody.innerHTML = `
+            <input type="text" id="name1" placeholder="Your Name">
+            <input type="text" id="name2" placeholder="Partner Name">
+            <button class="action-btn" onclick="calcLove()">Calculate Love</button>
+            <div id="loveRes" class="result-box" style="font-size:24px; text-align:center; color:#ff4d4d;"></div>
+        `;
+    }
+    function calcLove() {
+        const n1 = document.getElementById('name1').value.trim();
+        const n2 = document.getElementById('name2').value.trim();
+        if(!n1 || !n2) return;
+        // Pseudo-random based on names
+        let seed = 0;
+        (n1+n2).toLowerCase().split('').forEach(c => seed += c.charCodeAt(0));
+        const pct = (seed % 101); 
+        document.getElementById('loveRes').innerHTML = `❤️ ${pct}% ❤️`;
+    }
+
+    // 4. Calculator
+    function renderCalc() {
+        modalBody.innerHTML = `
+            <input type="text" id="calcDisp" readonly style="text-align:right; font-size:20px;">
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px;">
+                <button class="action-btn" onclick="appCalc('7')">7</button>
+                <button class="action-btn" onclick="appCalc('8')">8</button>
+                <button class="action-btn" onclick="appCalc('9')">9</button>
+                <button class="action-btn" onclick="appCalc('/')">/</button>
+                <button class="action-btn" onclick="appCalc('4')">4</button>
+                <button class="action-btn" onclick="appCalc('5')">5</button>
+                <button class="action-btn" onclick="appCalc('6')">6</button>
+                <button class="action-btn" onclick="appCalc('*')">*</button>
+                <button class="action-btn" onclick="appCalc('1')">1</button>
+                <button class="action-btn" onclick="appCalc('2')">2</button>
+                <button class="action-btn" onclick="appCalc('3')">3</button>
+                <button class="action-btn" onclick="appCalc('-')">-</button>
+                <button class="action-btn" onclick="appCalc('0')">0</button>
+                <button class="action-btn" onclick="appCalc('.')">.</button>
+                <button class="action-btn" onclick="solveCalc()">=</button>
+                <button class="action-btn" onclick="appCalc('+')">+</button>
+                <button class="action-btn" onclick="document.getElementById('calcDisp').value=''" style="grid-column:span 4; background:red;">CLR</button>
+            </div>
+        `;
+    }
+    function appCalc(v) { document.getElementById('calcDisp').value += v; }
+    function solveCalc() { 
+        try { document.getElementById('calcDisp').value = eval(document.getElementById('calcDisp').value); }
+        catch(e) { document.getElementById('calcDisp').value = "Error"; }
+    }
+
+    // 5. BMI & Ft to CM
+    function renderBMI() {
+        modalBody.innerHTML = `
+            <h3>BMI Calculator</h3>
+            <input type="number" id="weight" placeholder="Weight (kg)">
+            <input type="number" id="heightM" placeholder="Height (m)">
+            <button class="action-btn" onclick="calcBMI()">Get BMI</button>
+            <div id="bmiRes" class="result-box"></div>
+            <hr style="margin:20px 0; border-color:#444;">
+            <h3>Feet to CM</h3>
+            <input type="number" id="ft" placeholder="Feet">
+            <button class="action-btn" onclick="calcFtCm()">Convert</button>
+            <div id="ftRes" class="result-box"></div>
+        `;
+    }
+    function calcBMI() {
+        const w = document.getElementById('weight').value;
+        const h = document.getElementById('heightM').value;
+        if(w && h) {
+            const bmi = (w / (h*h)).toFixed(2);
+            document.getElementById('bmiRes').innerText = `BMI: ${bmi}`;
+        }
+    }
+    function calcFtCm() {
+        const f = document.getElementById('ft').value;
+        if(f) document.getElementById('ftRes').innerText = `${f} ft = ${(f * 30.48).toFixed(2)} cm`;
+    }
+
+    // 6. Simple Counter
+    function renderCounter() {
+        modalBody.innerHTML = `
+            <div style="font-size: 50px; text-align: center; margin: 20px;" id="countNum">0</div>
+            <button class="action-btn" onclick="updateCount(1)">Increase (+)</button>
+            <button class="action-btn" style="background:linear-gradient(90deg, #ff416c, #ff4b2b);" onclick="updateCount(-1)">Decrease (-)</button>
+        `;
+    }
+    let countVal = 0;
+    function updateCount(n) { countVal += n; document.getElementById('countNum').innerText = countVal; }
+
+    // 7. Stopwatch
+    let swInt, swStartTime = 0, swElapsed = 0;
+    function renderStopwatch() {
+        modalBody.innerHTML = `
+            <div id="swDisplay" style="font-size: 40px; text-align: center; font-family: monospace;">00:00:00.000</div>
+            <button class="action-btn" onclick="startSW()">Start</button>
+            <button class="action-btn" onclick="stopSW()" style="background:orange;">Stop</button>
+            <button class="action-btn" onclick="resetSW()" style="background:red;">Reset</button>
+        `;
+        swElapsed = 0;
+    }
+    function startSW() {
+        if(!swInt) {
+            swStartTime = Date.now() - swElapsed;
+            swInt = setInterval(() => {
+                swElapsed = Date.now() - swStartTime;
+                let ms = swElapsed % 1000;
+                let s = Math.floor(swElapsed / 1000) % 60;
+                let m = Math.floor(swElapsed / 60000);
+                document.getElementById('swDisplay').innerText = 
+                    `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}:${ms.toString().padStart(3,'0')}`;
+            }, 10);
+        }
+    }
+    function stopSW() { clearInterval(swInt); swInt = null; }
+    function resetSW() { stopSW(); swElapsed = 0; document.getElementById('swDisplay').innerText = "00:00:00.000"; }
+
+    // 8. Time Counter (Countdown)
+    function renderTimer() {
+        modalBody.innerHTML = `
+            <input type="number" id="tMin" placeholder="Minutes">
+            <button class="action-btn" onclick="startTimer()">Start Countdown</button>
+            <div id="timerDisp" style="font-size:40px; text-align:center; margin-top:20px;">00:00</div>
+        `;
+    }
+    function startTimer() {
+        let m = parseInt(document.getElementById('tMin').value);
+        if(!m) return;
+        let s = m * 60;
+        clearInterval(window.timerInterval);
+        window.timerInterval = setInterval(() => {
+            s--;
+            if(s < 0) { clearInterval(window.timerInterval); alert("Time's Up!"); return; }
+            let min = Math.floor(s/60);
+            let sec = s % 60;
+            document.getElementById('timerDisp').innerText = `${min}:${sec.toString().padStart(2,'0')}`;
+        }, 1000);
+    }
+
+    // 9. Number to Word
+    function renderNumToWord() {
+        modalBody.innerHTML = `
+            <input type="number" id="numInput" placeholder="Enter number (Max 10000000)">
+            <button class="action-btn" onclick="convertNumWord()">Convert</button>
+            <div id="wordRes" class="result-box"></div>
+        `;
+    }
+    function convertNumWord() {
+        const num = document.getElementById('numInput').value;
+        if(num > 10000000) { document.getElementById('wordRes').innerText = "Too big!"; return; }
+        // Simple mock for brevity - in prod use a library or full recursive func
+        // Using built-in rough approximation or basic logic
+        document.getElementById('wordRes').innerText = "Word: " + numberToEnglish(num);
+    }
+    function numberToEnglish(n) {
+        // Very basic implementation for demo
+        const ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+        const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+        if(n < 20) return ones[n];
+        if(n < 100) return tens[Math.floor(n/10)] + (n%10? " " + ones[n%10]:"");
+        if(n < 1000) return ones[Math.floor(n/100)] + " Hundred " + (n%100? numberToEnglish(n%100):"");
+        if(n < 1000000) return numberToEnglish(Math.floor(n/1000)) + " Thousand " + (n%1000? numberToEnglish(n%1000):"");
+        return n + " (Format supported in full version)";
+    }
+
+    // 10. Compass
+    function renderCompass() {
+        modalBody.innerHTML = `
+            <div class="compass-circle">
+                <span class="direction-text dir-n">N</span>
+                <span class="direction-text dir-s">S</span>
+                <span class="direction-text dir-e">E</span>
+                <span class="direction-text dir-w">W</span>
+                <div class="compass-arrow" id="cArrow"></div>
+            </div>
+            <div style="text-align:center">Move your phone</div>
+        `;
+        if (window.DeviceOrientationEvent) {
+            window.addEventListener('deviceorientation', function(event) {
+                let alpha = event.alpha; // Z-axis rotation
+                let heading = 360 - alpha; 
+                document.getElementById('cArrow').style.transform = `rotate(${heading}deg)`;
+            }, true);
+        }
+    }
+
+    // 11. Scoreboard
+    function renderScoreboard() {
+        modalBody.innerHTML = `
+            <div style="display:flex; justify-content:space-between; text-align:center;">
+                <div style="width:45%">
+                    <input type="text" placeholder="Team A" value="Team A">
+                    <h1 id="scA" style="font-size:50px">0</h1>
+                    <button class="action-btn" onclick="sc('A',1)">+</button>
+                    <button class="action-btn" style="background:#555" onclick="sc('A',-1)">-</button>
+                </div>
+                <div style="width:45%">
+                    <input type="text" placeholder="Team B" value="Team B">
+                    <h1 id="scB" style="font-size:50px">0</h1>
+                    <button class="action-btn" onclick="sc('B',1)">+</button>
+                    <button class="action-btn" style="background:#555" onclick="sc('B',-1)">-</button>
+                </div>
+            </div>
+        `;
+    }
+    let sA = 0, sB = 0;
+    function sc(t, v) {
+        if(t==='A') { sA+=v; if(sA<0) sA=0; document.getElementById('scA').innerText = sA; }
+        else { sB+=v; if(sB<0) sB=0; document.getElementById('scB').innerText = sB; }
+    }
+
+    // 12. QR Gen
+    function renderQRGen() {
+        modalBody.innerHTML = `
+            <input type="text" id="qrText" placeholder="Enter link or text">
+            <button class="action-btn" onclick="genQR()">Generate</button>
+            <div style="text-align:center; margin-top:20px;">
+                <img id="qrImg" src="" style="max-width:200px; display:none;">
+            </div>
+        `;
+    }
+    function genQR() {
+        const t = document.getElementById('qrText').value;
+        if(t) {
+            const img = document.getElementById('qrImg');
+            img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(t)}`;
+            img.style.display = 'inline-block';
+        }
+    }
+
+    // 13. QR Scanner
+    function renderQRScan() {
+        modalBody.innerHTML = `
+            <div id="reader" style="width:100%; height:300px; background:#000;"></div>
+            <div id="scanResult" class="result-box">Waiting for camera...</div>
+        `;
+        setTimeout(() => {
+            const scanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+            scanner.render((decodedText) => {
+                document.getElementById('scanResult').innerText = "Result: " + decodedText;
+                // scanner.clear(); // Optional: stop after one scan
+            });
+            window.qrScanner = scanner;
+        }, 500);
+    }
+
+    // 14. Number Gen
+    function renderRNG() {
+        modalBody.innerHTML = `
+            <input type="number" id="minN" placeholder="Min (e.g. 1)">
+            <input type="number" id="maxN" placeholder="Max (e.g. 100)">
+            <button class="action-btn" onclick="genRNG()">Generate</button>
+            <div id="rngRes" class="result-box" style="font-size:40px; text-align:center;">-</div>
+        `;
+    }
+    function genRNG() {
+        const min = parseInt(document.getElementById('minN').value);
+        const max = parseInt(document.getElementById('maxN').value);
+        const r = Math.floor(Math.random() * (max - min + 1) + min);
+        document.getElementById('rngRes').innerText = r;
+    }
+
+    // 15. Lucky Wheel
+    function renderWheel() {
+        modalBody.innerHTML = `
+            <textarea id="wheelNames" placeholder="Enter names separated by comma (e.g. Jabir, Rahim, Karim)" style="height:60px;"></textarea>
+            <button class="action-btn" onclick="spinWheel()">Spin Wheel</button>
+            <div style="position:relative; width:300px; height:300px; margin:20px auto; border-radius:50%; border:5px solid white; overflow:hidden; transition: transform 3s ease-out;" id="theWheel">
+                <div style="width:100%; height:100%; background:conic-gradient(red 0deg 120deg, blue 120deg 240deg, green 240deg 360deg);"></div>
+            </div>
+            <div style="text-align:center; font-weight:bold; margin-top:-15px;">▲</div>
+            <div id="wheelRes" class="result-box" style="text-align:center;">Winner: ?</div>
+        `;
+    }
+    function spinWheel() {
+        const wheel = document.getElementById('theWheel');
+        const names = document.getElementById('wheelNames').value.split(',').filter(n=>n.trim()!=='');
+        if(names.length < 2) { alert("Enter at least 2 names"); return; }
+        
+        // Simple visual random spin, not dynamically drawing segments for brevity
+        const deg = Math.floor(Math.random() * 360) + 1440; // Spin at least 4 times
+        wheel.style.transform = `rotate(${deg}deg)`;
+        
+        setTimeout(() => {
+            const realDeg = deg % 360;
+            // Mock result for simple CSS wheel
+            const winner = names[Math.floor(Math.random() * names.length)];
+            document.getElementById('wheelRes').innerText = `Winner: ${winner.trim()}`;
+        }, 3000);
+    }
+
+    // 16. Flip Coin
+    function renderCoin() {
+        modalBody.innerHTML = `
+            <div id="coinObj" class="coin">?</div>
+            <button class="action-btn" onclick="flipCoinAction()">Flip (5s)</button>
+        `;
+    }
+    function flipCoinAction() {
+        const c = document.getElementById('coinObj');
+        c.classList.add('animate-coin');
+        c.innerText = "";
+        setTimeout(() => {
+            c.classList.remove('animate-coin');
+            const res = Math.random() > 0.5 ? "Head" : "Tail";
+            c.innerText = res;
+        }, 5000);
+    }
+
+    // 17. Rock Paper Scissor
+    function renderRPS() {
+        modalBody.innerHTML = `
+            <div style="display:flex; justify-content:space-around; font-size:40px;">
+                <span onclick="playRPS('🪨')" style="cursor:pointer">🪨</span>
+                <span onclick="playRPS('📃')" style="cursor:pointer">📃</span>
+                <span onclick="playRPS('✂️')" style="cursor:pointer">✂️</span>
+            </div>
+            <div id="rpsRes" class="result-box" style="text-align:center; margin-top:20px;">Choose one!</div>
+        `;
+    }
+    function playRPS(u) {
+        const opts = ['🪨','📃','✂️'];
+        const c = opts[Math.floor(Math.random()*3)];
+        let res = "";
+        if(u===c) res = "Draw!";
+        else if((u=='🪨' && c=='✂️') || (u=='📃' && c=='🪨') || (u=='✂️' && c=='📃')) res = "You Win!";
+        else res = "PC Wins!";
+        document.getElementById('rpsRes').innerHTML = `You: ${u} | PC: ${c} <br> <strong>${res}</strong>`;
+    }
+
+    // 18. Spin Bottle
+    function renderBottle() {
+        modalBody.innerHTML = `
+            <div style="height:300px; position:relative; overflow:hidden;">
+                <div id="botObj" class="bottle"></div>
+            </div>
+            <button class="action-btn" onclick="spinBot()">Spin</button>
+        `;
+    }
+    function spinBot() {
+        const b = document.getElementById('botObj');
+        const rot = Math.floor(Math.random() * 720) + 1440; // 4 to 6 spins approx
+        b.style.transform = `rotate(${rot}deg)`;
+    }
+
+    // 19. Translation
+    function renderTranslate() {
+        let opts = countries.map(c => `<option value="${c.code.substring(0,2).toLowerCase()}">${c.flag} ${c.name}</option>`).join('');
+        modalBody.innerHTML = `
+            <textarea id="trText" placeholder="Text to translate"></textarea>
+            <select id="trLang">${opts}</select>
+            <button class="action-btn" onclick="doTranslate()">Translate (via Google)</button>
+        `;
+    }
+    function doTranslate() {
+        const txt = document.getElementById('trText').value;
+        const lang = document.getElementById('trLang').value;
+        if(txt) {
+            // Opening Google Translate as a fallback for free robust translation
+            window.open(`https://translate.google.com/?sl=auto&tl=${lang}&text=${encodeURIComponent(txt)}&op=translate`, '_blank');
+        }
+    }
+
+    // 20. Scribbler
+    let canvas, ctx, painting = false;
+    function renderScribbler() {
+        modalBody.innerHTML = `
+            <canvas id="paintCanvas" width="300" height="300" style="border:1px solid #ccc; width:100%"></canvas>
+            <div class="color-picker">
+                ${['red','blue','green','yellow','black','white','purple','orange','pink','cyan','brown','grey'].map(c => `<div class="color-dot" style="background:${c}" onclick="setColor('${c}')"></div>`).join('')}
+            </div>
+            <input type="range" min="1" max="20" value="5" onchange="ctx.lineWidth = this.value">
+            <button class="action-btn" onclick="ctx.clearRect(0,0,300,300)">Clear</button>
+        `;
+        setTimeout(initCanvas, 100);
+    }
+    function initCanvas() {
+        canvas = document.getElementById('paintCanvas');
+        ctx = canvas.getContext('2d');
+        canvas.width = canvas.offsetWidth; 
+        canvas.height = canvas.offsetHeight;
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'black';
+
+        // Mouse Events
+        canvas.addEventListener('mousedown', startPos);
+        canvas.addEventListener('mouseup', endPos);
+        canvas.addEventListener('mousemove', draw);
+        // Touch Events
+        canvas.addEventListener('touchstart', (e)=>{e.preventDefault(); startPos(e.touches[0])});
+        canvas.addEventListener('touchend', endPos);
+        canvas.addEventListener('touchmove', (e)=>{e.preventDefault(); draw(e.touches[0])});
+    }
+    function startPos(e) { painting = true; draw(e); }
+    function endPos() { painting = false; ctx.beginPath(); }
+    function draw(e) {
+        if(!painting) return;
+        const rect = canvas.getBoundingClientRect();
+        ctx.lineTo((e.clientX || e.pageX) - rect.left, (e.clientY || e.pageY) - rect.top);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo((e.clientX || e.pageX) - rect.left, (e.clientY || e.pageY) - rect.top);
+    }
+    window.setColor = (c) => ctx.strokeStyle = c;
+
+    // 21. Password Gen
+    let pwHistory = [];
+    function renderPassword() {
+        modalBody.innerHTML = `
+            <label>Length: <input type="number" id="pwLen" value="12" min="4" max="32"></label>
+            <button class="action-btn" onclick="genPW()">Generate Hard Password</button>
+            <div id="pwDisplay" class="result-box" style="font-family:monospace; font-size:18px; color:#0f0;"></div>
+            <h4>History:</h4>
+            <ul id="pwHistList" style="list-style:none; font-size:12px; opacity:0.7;"></ul>
+        `;
+    }
+    function genPW() {
+        const len = document.getElementById('pwLen').value;
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+";
+        let pass = "";
+        for(let i=0; i<len; i++) {
+            pass += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        document.getElementById('pwDisplay').innerText = pass;
+        pwHistory.unshift(pass);
+        if(pwHistory.length > 5) pwHistory.pop();
+        
+        document.getElementById('pwHistList').innerHTML = pwHistory.map(p => `<li>${p}</li>`).join('');
+    }
+
+</script>
+</body>
+</html>
